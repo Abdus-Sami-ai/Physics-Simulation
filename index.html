@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parallel Plate Capacitor & Dielectric Mediums Lab</title>
+  <!-- Tailwind CSS -->
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-950: #07162c;
+      --navy-900: #0b2545;
+      --navy-800: #133e87;
+      --blue-600: #1d4ed8;
+      --blue-500: #2563eb;
+      --blue-50: #eff6ff;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-mono-code {
+      font-family: 'Fira Code', monospace;
+    }
+    /* Circuit Animation */
+    @keyframes flowCurrent {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .current-flow {
+      stroke-dasharray: 6 6;
+      animation: flowCurrent 1.2s linear infinite;
+    }
+    /* Dielectric slide animation */
+    .dielectric-slab {
+      transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    /* Pulse for highlight */
+    @keyframes subtleGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 4px 14px 0 rgba(29, 78, 216, 0.25); }
+      50% { transform: scale(1.01); box-shadow: 0 8px 24px 0 rgba(29, 78, 216, 0.4); }
+    }
+    .banner-glow {
+      animation: subtleGlow 3s ease-in-out infinite;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- TOP HEADER -->
+  <header class="bg-[#0b2545] text-white border-b border-blue-900 shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner text-white font-black text-xl">
+          ⚡
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Capacitor Physics Lab</h1>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/30 text-blue-200 border border-blue-400/30">Interactive Simulator</span>
+          </div>
+          <p class="text-xs text-blue-200">Parallel Plate Capacitors, Dielectric Permittivity &amp; Circuit Topologies</p>
+        </div>
+      </div>
+
+      <!-- Quick Constants & Educational Badges -->
+      <div class="hidden md:flex items-center gap-4 text-xs">
+        <div class="bg-blue-950/60 border border-blue-800/80 rounded-lg px-3 py-1.5 flex items-center gap-2">
+          <span class="text-blue-300 font-mono-code font-semibold">&epsilon;₀:</span>
+          <span class="text-white font-mono-code font-bold">8.854 &times; 10⁻¹² F/m</span>
+        </div>
+        <div class="bg-blue-950/60 border border-blue-800/80 rounded-lg px-3 py-1.5 flex items-center gap-2">
+          <span class="text-blue-300 font-mono-code font-semibold">Base Area A:</span>
+          <span class="text-white font-mono-code font-bold">0.02 m²</span>
+        </div>
+        <div class="bg-blue-950/60 border border-blue-800/80 rounded-lg px-3 py-1.5 flex items-center gap-2">
+          <span class="text-blue-300 font-mono-code font-semibold">Distance d:</span>
+          <span class="text-white font-mono-code font-bold">0.001 m (1 mm)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. TOP NAVIGATION & CIRCUIT TOGGLE -->
+  <section class="bg-white border-b border-slate-200 shadow-sm py-4 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div>
+        <span class="text-xs uppercase tracking-wider text-slate-500 font-bold block mb-1">Step 1 &bull; Circuit Configuration</span>
+        <h2 class="text-lg font-bold text-[#0b2545] flex items-center gap-2">
+          Select Capacitor Combination Mode:
+        </h2>
+      </div>
+
+      <!-- CIRCUIT TOGGLE BUTTONS -->
+      <div class="inline-flex p-1.5 bg-slate-100 rounded-2xl border border-slate-200 shadow-inner w-full md:w-auto">
+        <button id="toggleSeriesBtn" 
+          onclick="setCircuitMode('series')" 
+          class="flex-1 md:flex-initial flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition-all duration-200 bg-[#0b2545] text-white shadow-md cursor-pointer">
+          <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span>Series Combination</span>
+          <span class="text-xs px-2 py-0.5 rounded-md bg-white/20 font-mono-code">C_eq = C/2</span>
+        </button>
+
+        <button id="toggleParallelBtn" 
+          onclick="setCircuitMode('parallel')" 
+          class="flex-1 md:flex-initial flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 text-slate-700 hover:text-[#0b2545] cursor-pointer">
+          <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span>Parallel Combination</span>
+          <span class="text-xs px-2 py-0.5 rounded-md bg-slate-200 text-slate-800 font-mono-code">C_eq = 2C</span>
+        </button>
+      </div>
+
+      <!-- Quick Mode Explainer Badge -->
+      <div id="modeExplainerPill" class="text-xs px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 font-medium flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+        <span id="modeExplainerText"><strong>Series:</strong> Charge is identical on both capacitors; Total equivalent capacitance decreases (C_eq = C/2).</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow space-y-6">
+
+    <!-- DYNAMIC HIGHLIGHT BANNER (Requirement 4) -->
+    <div id="dynamicHighlightBanner" class="banner-glow bg-gradient-to-r from-[#0b2545] via-[#133e87] to-[#1d4ed8] text-white rounded-2xl p-4 sm:p-5 shadow-lg border border-blue-400/40 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center space-x-4">
+        <div class="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-2xl shrink-0">
+          ✨
+        </div>
+        <div>
+          <span class="text-xs uppercase font-extrabold tracking-widest text-blue-200">Real-Time Dielectric Impact</span>
+          <p id="highlightBannerText" class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+            Inserting <span class="text-amber-300 underline decoration-amber-400 decoration-2 underline-offset-4">Vacuum</span> increases the base capacitance by <span class="text-amber-300 font-mono-code font-black">1.0</span> times!
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 bg-black/20 rounded-xl px-3 py-2 text-xs border border-white/10 shrink-0">
+        <span class="text-blue-200">Current Material:</span>
+        <span id="bannerMaterialTag" class="font-bold text-white bg-blue-500/40 px-2 py-0.5 rounded font-mono-code">Vacuum (&epsilon;ᵣ = 1.0)</span>
+      </div>
+    </div>
+
+    <!-- MAIN TWO-COLUMN WORKSPACE: LEFT (CIRCUIT & DIAGRAM) / RIGHT (LIVE RESULTS) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- LEFT SECTION: 2. DYNAMIC CIRCUIT DIAGRAM (7 COLS) -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <!-- CIRCUIT DIAGRAM CARD -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          
+          <!-- Diagram Card Header -->
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+              <h3 class="font-bold text-[#0b2545] text-sm uppercase tracking-wider">
+                2D Dynamic Circuit Diagram &bull; <span id="diagramTitleSub">Series Mode</span>
+              </h3>
+            </div>
+            
+            <!-- Controls for Circuit View -->
+            <div class="flex items-center gap-2 text-xs">
+              <button onclick="toggleSwitchState()" id="switchToggleBtn" class="px-3 py-1 rounded-lg font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 transition cursor-pointer flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                <span>Switch: Closed (Active)</span>
+              </button>
+
+              <button onclick="toggleDipoles()" id="dipoleToggleBtn" class="px-2.5 py-1 rounded-lg font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition cursor-pointer" title="Toggle molecular dipoles visualization">
+                <span>Dipoles: On</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- SVG CANVAS CONTAINER -->
+          <div class="relative bg-slate-900 p-2 sm:p-4 flex items-center justify-center overflow-x-auto select-none min-h-[380px]">
+            
+            <!-- Subtle Grid Background -->
+            <svg id="circuitSvg" viewBox="0 0 760 380" class="w-full h-auto max-w-[760px] drop-shadow-md">
+              <defs>
+                <!-- Wire Glow -->
+                <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="3" result="blur" />
+                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+
+                <!-- Dielectric Pattern/Texture definitions -->
+                <pattern id="vacuumGrid" width="10" height="10" patternUnits="userSpaceOnUse">
+                  <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.8"/>
+                </pattern>
+                
+                <pattern id="paperTexture" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <rect width="16" height="16" fill="#fef3c7" />
+                  <path d="M0 4h16M0 12h16" stroke="#fde68a" stroke-width="1"/>
+                </pattern>
+
+                <pattern id="glassTexture" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <rect width="20" height="20" fill="#a7f3d0" fill-opacity="0.85"/>
+                  <path d="M-2 18 L18 -2 M8 22 L22 8" stroke="#6ee7b7" stroke-width="1.5" stroke-opacity="0.8"/>
+                </pattern>
+
+                <linearGradient id="metalPlateGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#94a3b8" />
+                  <stop offset="50%" stop-color="#f8fafc" />
+                  <stop offset="100%" stop-color="#64748b" />
+                </linearGradient>
+
+                <linearGradient id="batteryGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#e2e8f0" />
+                  <stop offset="100%" stop-color="#94a3b8" />
+                </linearGradient>
+              </defs>
+
+              <!-- Dynamic Circuit Content will be rendered by JS here -->
+              <g id="circuitGroup"></g>
+            </svg>
+
+            <!-- Legend Overlay -->
+            <div class="absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-lg p-2 text-[11px] text-slate-300 flex flex-wrap gap-x-4 gap-y-1">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Positive Plate (+Q)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Negative Plate (-Q)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 border border-amber-300"></span> Dielectric Medium (&epsilon;ᵣ)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-yellow-300"></span> Current Flow</span>
+            </div>
+
+            <!-- Plate Gap Callout Badge -->
+            <div class="absolute top-3 right-3 bg-blue-950/80 backdrop-blur-md border border-blue-500/50 rounded-lg px-2.5 py-1 text-xs text-blue-200">
+              <span class="font-bold text-white">Large Plate Gap (d = 1.0 mm)</span> &bull; <span id="plateStatusNotice">Filled with Dielectric</span>
+            </div>
+          </div>
+
+          <!-- Interactive Plate Controls (Gap & Slider for Dielectric Insertion) -->
+          <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div class="flex items-center gap-3">
+              <label class="font-bold text-slate-700">Dielectric Insertion Depth:</label>
+              <input type="range" id="insertionSlider" min="0" max="100" value="100" 
+                class="w-32 sm:w-48 accent-blue-600 cursor-pointer" 
+                oninput="updateInsertionDepth(this.value)">
+              <span id="insertionLabel" class="font-mono-code font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">100% (Full)</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="animateInsertionToggle()" id="animateInsertBtn" class="px-3 py-1.5 bg-[#0b2545] hover:bg-blue-800 text-white font-medium rounded-lg shadow-sm transition cursor-pointer flex items-center gap-1">
+                <span>🔄 Eject / Reinsert Slab</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHYSICAL INSIGHT ACCORDION / EXPLANATION -->
+        <div class="bg-blue-50/70 rounded-2xl border border-blue-200 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-[#0b2545] text-base flex items-center gap-2">
+              <span>🔬</span> Why Does the Dielectric Medium Increase Capacitance?
+            </h4>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-200 text-blue-900">Physics Principle</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+            When an insulating dielectric material with relative permittivity <strong class="font-semibold text-blue-900">&epsilon;ᵣ</strong> is placed into the electric field between capacitor plates, its molecules polarize. The bound charges create an internal opposing electric field (<strong class="font-semibold">E_induced</strong>), which reduces the net electric field (<strong class="font-semibold">E = E₀ / &epsilon;ᵣ</strong>) and the potential difference (<strong class="font-semibold">V = V₀ / &epsilon;ᵣ</strong>). Since <strong class="font-semibold font-mono-code">C = Q / V</strong>, the capacitance increases directly by a factor of <strong class="font-semibold text-blue-900">&epsilon;ᵣ</strong>.
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
+            <div class="bg-white p-2.5 rounded-xl border border-blue-100 text-center">
+              <span class="text-slate-500 block">Electric Field</span>
+              <span class="font-bold text-[#0b2545] font-mono-code">E = E₀ / &epsilon;ᵣ</span>
+            </div>
+            <div class="bg-white p-2.5 rounded-xl border border-blue-100 text-center">
+              <span class="text-slate-500 block">Capacitance</span>
+              <span class="font-bold text-[#0b2545] font-mono-code">C = &epsilon;ᵣ &times; C₀</span>
+            </div>
+            <div class="bg-white p-2.5 rounded-xl border border-blue-100 text-center">
+              <span class="text-slate-500 block">Series Equiv.</span>
+              <span class="font-bold text-[#0b2545] font-mono-code">C_eq = C / 2</span>
+            </div>
+            <div class="bg-white p-2.5 rounded-xl border border-blue-100 text-center">
+              <span class="text-slate-500 block">Parallel Equiv.</span>
+              <span class="font-bold text-[#0b2545] font-mono-code">C_eq = 2 &times; C</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT SECTION: 4. REAL-TIME CALCULATIONS & LIVE RESULTS PANEL (5 COLS) -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- LIVE RESULTS CARD -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          
+          <!-- Card Header -->
+          <div class="px-5 py-3.5 bg-[#0b2545] text-white flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">📊</span>
+              <h3 class="font-bold text-sm uppercase tracking-wider">Live Results &amp; Physics Dashboard</h3>
+            </div>
+            <span class="text-xs bg-blue-600/80 px-2.5 py-0.5 rounded-full border border-blue-400/40 font-mono-code">Real-Time</span>
+          </div>
+
+          <div class="p-5 space-y-5">
+            
+            <!-- FORMULA DISPLAY BOX -->
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2">
+              <span class="text-[11px] uppercase tracking-wider font-bold text-slate-500 block">Theoretical Governing Formula</span>
+              <div class="p-2.5 bg-white rounded-lg border border-slate-200 text-center font-mono-code text-sm sm:text-base font-bold text-[#0b2545] shadow-xs">
+                C = (A &times; &epsilon;₀ &times; &epsilon;ᵣ) / d
+              </div>
+              <div class="text-[11px] text-slate-500 flex flex-wrap justify-between pt-1">
+                <span>A = 0.02 m²</span>
+                <span>d = 0.001 m (1 mm)</span>
+                <span>&epsilon;₀ = 8.854 &times; 10⁻¹² F/m</span>
+              </div>
+            </div>
+
+            <!-- KEY VALUES GRID -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              
+              <!-- 1. Single Capacitor Capacitance (C) -->
+              <div class="bg-blue-50/60 rounded-xl p-3.5 border border-blue-200 relative overflow-hidden">
+                <span class="text-xs font-semibold text-slate-600 block">Single Capacitor Capacitance (C)</span>
+                <div class="mt-1 flex items-baseline gap-1.5">
+                  <span id="singleCapValuePF" class="text-2xl font-black text-[#0b2545] font-mono-code">177.08</span>
+                  <span class="text-sm font-bold text-blue-700">pF</span>
+                </div>
+                <div id="singleCapValueScientific" class="text-[11px] font-mono-code text-slate-500 mt-0.5">
+                  1.7708 &times; 10⁻¹⁰ F (0.1771 nF)
+                </div>
+                <div class="mt-2 pt-2 border-t border-blue-200/60 text-[11px] text-blue-800 flex items-center justify-between">
+                  <span>Multiplier:</span>
+                  <span id="singleMultiplierTag" class="font-bold font-mono-code">1.0&times; C₀</span>
+                </div>
+              </div>
+
+              <!-- 2. Total Equivalent Capacitance (C_eq) -->
+              <div class="bg-indigo-50/70 rounded-xl p-3.5 border border-indigo-200 relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-600 block">Total Equivalent (C_eq)</span>
+                  <span id="circuitModeBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-200 text-indigo-900 font-mono-code">SERIES</span>
+                </div>
+                <div class="mt-1 flex items-baseline gap-1.5">
+                  <span id="totalCapValuePF" class="text-2xl font-black text-indigo-950 font-mono-code">88.54</span>
+                  <span class="text-sm font-bold text-indigo-700">pF</span>
+                </div>
+                <div id="totalCapValueScientific" class="text-[11px] font-mono-code text-slate-500 mt-0.5">
+                  8.8542 &times; 10⁻¹¹ F (0.0885 nF)
+                </div>
+                <div class="mt-2 pt-2 border-t border-indigo-200/60 text-[11px] text-indigo-900 flex items-center justify-between">
+                  <span id="equivFormulaLabel">Formula: C / 2</span>
+                  <span id="ratioTag" class="font-bold font-mono-code">50% of single C</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- STEP-BY-STEP CALCULATION BREAKDOWN -->
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
+              <span class="text-xs uppercase tracking-wider font-bold text-slate-600 flex items-center gap-1.5">
+                <span>📝</span> Step-by-Step Numerical Substitution
+              </span>
+              
+              <div class="text-xs font-mono-code bg-white p-3 rounded-lg border border-slate-200 text-slate-800 space-y-2 leading-relaxed">
+                <div class="text-slate-500">// 1. Calculation of Single Capacitor (C)</div>
+                <div id="step1Formula">
+                  C = (0.02 &times; 8.85419&times;10⁻¹² &times; <span class="text-blue-600 font-bold">1.0</span>) / 0.001
+                </div>
+                <div id="step1Result" class="font-bold text-[#0b2545]">
+                  C = 1.7708 &times; 10⁻¹⁰ F = 177.08 pF
+                </div>
+
+                <div class="text-slate-500 pt-1 border-t border-slate-100">// 2. Combination Calculation (Series: C_eq = C/2)</div>
+                <div id="step2Formula">
+                  C_eq = 177.08 pF / 2
+                </div>
+                <div id="step2Result" class="font-bold text-indigo-700">
+                  C_eq = 88.54 pF
+                </div>
+              </div>
+            </div>
+
+            <!-- ADDITIONAL PHYSICS METRICS (Charge, Energy, Voltage) -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">DC Voltage Source Settings</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs text-slate-500">Source V:</span>
+                  <input type="number" id="voltageInput" min="1" max="100" value="12" step="1" 
+                    class="w-16 px-2 py-0.5 text-xs font-mono-code font-bold bg-white border border-slate-300 rounded text-center"
+                    onchange="updateCalculations()">
+                  <span class="text-xs font-bold text-slate-700">V</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                  <span class="text-slate-500 block text-[11px]">Total Stored Charge (Q)</span>
+                  <span id="storedChargeVal" class="font-mono-code font-bold text-[#0b2545]">1.062 nC</span>
+                </div>
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                  <span class="text-slate-500 block text-[11px]">Total Stored Energy (U)</span>
+                  <span id="storedEnergyVal" class="font-mono-code font-bold text-[#0b2545]">6.375 nJ</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- RESET / COPY BUTTONS -->
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="resetToDefaults()" class="flex-1 py-2 px-3 text-xs font-semibold rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 transition cursor-pointer">
+                Reset to Vacuum Defaults
+              </button>
+              <button onclick="copyResultsToClipboard()" id="copyBtn" class="flex-1 py-2 px-3 text-xs font-semibold rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-700 transition cursor-pointer">
+                📋 Copy Results
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- 3. DIELECTRIC MEDIUM CONTROLS SECTION -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+      
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-slate-100">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-slate-500 font-bold block mb-0.5">Step 2 &bull; Material Selection</span>
+          <h3 class="text-xl font-extrabold text-[#0b2545] flex items-center gap-2">
+            Select Dielectric Medium
+          </h3>
+          <p class="text-xs text-slate-500">Choose from 10 standard physical dielectric materials. Relative Permittivity (&epsilon;ᵣ) is highlighted prominently in bold.</p>
+        </div>
+
+        <!-- Dropdown Alternative Selector for accessibility -->
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <label for="materialDropdown" class="text-xs font-bold text-slate-600 shrink-0">Quick Dropdown:</label>
+          <select id="materialDropdown" onchange="selectMaterialByIndex(this.value)" 
+            class="w-full sm:w-64 px-3 py-2 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
+            <!-- Populated dynamically via JS -->
+          </select>
+        </div>
+      </div>
+
+      <!-- GRID OF 10 STYLISH SELECTABLE BUTTONS / CARDS -->
+      <div id="materialGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
+        <!-- Will be dynamically populated with the exact 10 materials -->
+      </div>
+
+      <!-- Quick Comparison Bar / Permittivity Spectrum -->
+      <div class="pt-4 border-t border-slate-100">
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5 font-medium">
+          <span>&epsilon;ᵣ Spectrum Comparison: Low Permittivity (Vacuum: 1.0)</span>
+          <span>High Permittivity (Distilled Water: 78.5)</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+          <div id="spectrumIndicator" class="h-full bg-gradient-to-r from-blue-400 via-indigo-500 to-sky-400 rounded-full transition-all duration-300" style="width: 1.28%;"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- EDUCATIONAL SUMMARY & COMPARISON TABLE -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+      <h4 class="text-base font-bold text-[#0b2545] flex items-center gap-2">
+        <span>📚</span> Series vs. Parallel Capacitor Combinations Quick Guide
+      </h4>
+      
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
+              <th class="p-3 font-bold">Property</th>
+              <th class="p-3 font-bold text-[#0b2545]">Series Combination</th>
+              <th class="p-3 font-bold text-[#1d4ed8]">Parallel Combination</th>
+              <th class="p-3 font-bold">Physics Explanation</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-600">
+            <tr>
+              <td class="p-3 font-semibold text-slate-800">Equivalent Capacitance (C_eq)</td>
+              <td class="p-3 font-mono-code font-bold text-[#0b2545]">1/C_eq = 1/C₁ + 1/C₂ &rarr; C_eq = C/2</td>
+              <td class="p-3 font-mono-code font-bold text-blue-700">C_eq = C₁ + C₂ &rarr; C_eq = 2C</td>
+              <td class="p-3">Series effectively increases plate spacing (d); Parallel effectively increases plate area (A).</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-slate-800">Charge on Capacitors</td>
+              <td class="p-3 font-medium">Same charge on each: Q₁ = Q₂ = Q_total</td>
+              <td class="p-3 font-medium">Charges add up: Q_total = Q₁ + Q₂</td>
+              <td class="p-3">In series, charge displacement is identical through conservation of charge.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-slate-800">Voltage Across Capacitors</td>
+              <td class="p-3 font-medium">Voltages divide: V_total = V₁ + V₂</td>
+              <td class="p-3 font-medium">Same voltage across each: V₁ = V₂ = V_battery</td>
+              <td class="p-3">In parallel, plates share common conducting junctions connected directly to battery poles.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-slate-800">Capacitance Ratio (Parallel / Series)</td>
+              <td colspan="2" class="p-3 font-mono-code font-bold text-center bg-blue-50/50 text-[#0b2545]">
+                C_parallel / C_series = (2C) / (C / 2) = 4.0&times;
+              </td>
+              <td class="p-3 font-medium text-emerald-700">Connecting identical capacitors in parallel yields 4&times; more capacitance than in series!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 text-xs py-6 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <p class="font-bold text-slate-200">Parallel Plate Capacitor Interactive Educational Laboratory</p>
+        <p class="text-[11px] text-slate-500">Built for physics educators, students, and electrical engineering learners.</p>
+      </div>
+      <div class="text-slate-500 font-mono-code text-[11px]">
+        Standard: A = 0.02 m² &bull; d = 0.001 m &bull; &epsilon;₀ = 8.854 &times; 10⁻¹² F/m
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <script>
+    /* ========================================================================
+       1. DATA STRUCTURES & CONSTANTS
+       ======================================================================== */
+    const EPSILON_0 = 8.8541878128e-12; // Permittivity of free space in F/m
+    const BASE_AREA = 0.02;             // Plate Area in m²
+    const BASE_DISTANCE = 0.001;        // Plate separation in m (1 mm)
+
+    // Base vacuum capacitance C₀ = (A * ε₀) / d = 1.77083756e-10 F ≈ 177.08 pF
+    const BASE_CAPACITANCE = (BASE_AREA * EPSILON_0) / BASE_DISTANCE;
+
+    // The 10 exact materials as requested with their relative permittivity (εᵣ)
+    const DIELECTRIC_MATERIALS = [
+      {
+        id: "vacuum",
+        name: "Vacuum",
+        er: 1.0,
+        color: "rgba(255, 255, 255, 0.0)",
+        borderColor: "rgba(148, 163, 184, 0.4)",
+        displayStyle: "border-dashed",
+        tag: "Standard Reference",
+        fillColorHex: "#0f172a",
+        swatchBg: "#f8fafc",
+        description: "Empty space with no matter. Base baseline permittivity ε₀."
+      },
+      {
+        id: "air",
+        name: "Air",
+        er: 1.0006,
+        color: "rgba(224, 242, 254, 0.35)",
+        borderColor: "#bae6fd",
+        tag: "Dry STP",
+        fillColorHex: "#38bdf8",
+        swatchBg: "#f0f9ff",
+        description: "Atmospheric dry air at standard temperature and pressure."
+      },
+      {
+        id: "paraffined_paper",
+        name: "Paraffined Paper",
+        er: 2.0,
+        color: "rgba(254, 243, 199, 0.85)",
+        borderColor: "#fde68a",
+        tag: "Waxed Dielectric",
+        fillColorHex: "#f59e0b",
+        swatchBg: "#fef3c7",
+        description: "Classic paper impregnated with wax; widely used in historic capacitors."
+      },
+      {
+        id: "teflon",
+        name: "Teflon",
+        er: 2.1,
+        color: "rgba(241, 245, 249, 0.9)",
+        borderColor: "#cbd5e1",
+        tag: "PTFE Polymer",
+        fillColorHex: "#94a3b8",
+        swatchBg: "#f1f5f9",
+        description: "Polytetrafluoroethylene, chemically inert with low loss angle."
+      },
+      {
+        id: "benzene",
+        name: "Benzene",
+        er: 2.284,
+        color: "rgba(253, 230, 138, 0.75)",
+        borderColor: "#fcd34d",
+        tag: "Non-polar Organic",
+        fillColorHex: "#d97706",
+        swatchBg: "#fef08a",
+        description: "Aromatic non-polar hydrocarbon solvent with symmetrical ring."
+      },
+      {
+        id: "rubber",
+        name: "Rubber",
+        er: 2.94,
+        color: "rgba(120, 113, 108, 0.85)",
+        borderColor: "#a8a29e",
+        tag: "Vulcanized Elastomer",
+        fillColorHex: "#78716c",
+        swatchBg: "#e7e5e4",
+        description: "Natural vulcanized flexible polymer with high insulation resilience."
+      },
+      {
+        id: "plexiglas",
+        name: "Plexiglas",
+        er: 3.40,
+        color: "rgba(186, 230, 253, 0.8)",
+        borderColor: "#7dd3fc",
+        tag: "Acrylic Resin",
+        fillColorHex: "#0284c7",
+        swatchBg: "#e0f2fe",
+        description: "Polymethyl methacrylate (PMMA); durable clear structural insulator."
+      },
+      {
+        id: "glass",
+        name: "Glass",
+        er: 7.0,
+        color: "rgba(167, 243, 208, 0.85)",
+        borderColor: "#6ee7b7",
+        tag: "Silica Glass",
+        fillColorHex: "#059669",
+        swatchBg: "#d1fae5",
+        description: "Inorganic silicate glass with strong dielectric breakdown resistance."
+      },
+      {
+        id: "germanium",
+        name: "Germanium",
+        er: 16.0,
+        color: "rgba(71, 85, 105, 0.92)",
+        borderColor: "#475569",
+        tag: "Semiconductor",
+        fillColorHex: "#334155",
+        swatchBg: "#cbd5e1",
+        description: "High-index group IV semiconductor element with dense atomic lattice."
+      },
+      {
+        id: "distilled_water",
+        name: "Distilled Water",
+        er: 78.5,
+        color: "rgba(56, 189, 248, 0.88)",
+        borderColor: "#0284c7",
+        tag: "High Dipole Liquid",
+        fillColorHex: "#0284c7",
+        swatchBg: "#bae6fd",
+        description: "Pure polar liquid with strong permanent molecular dipole moments."
+      }
+    ];
+
+    /* ========================================================================
+       2. APPLICATION STATE
+       ======================================================================== */
+    let currentMode = "series";       // 'series' or 'parallel'
+    let selectedMaterialIndex = 0;     // default Vacuum (index 0)
+    let switchClosed = true;           // switch is closed (conducting)
+    let showDipoles = true;            // molecular dipoles visible
+    let insertionDepth = 1.0;          // 0.0 to 1.0 (0% to 100%)
+    let batteryVoltage = 12.0;         // Volts
+
+    /* ========================================================================
+       3. INITIALIZATION
+       ======================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      buildMaterialGrid();
+      buildMaterialDropdown();
+      updateCalculations();
+      renderCircuit();
+    });
+
+    /* ========================================================================
+       4. CIRCUIT TOGGLE & CONTROLS
+       ======================================================================== */
+    function setCircuitMode(mode) {
+      currentMode = mode;
+
+      const seriesBtn = document.getElementById('toggleSeriesBtn');
+      const parallelBtn = document.getElementById('toggleParallelBtn');
+      const explainerText = document.getElementById('modeExplainerText');
+      const diagramTitleSub = document.getElementById('diagramTitleSub');
+      const circuitModeBadge = document.getElementById('circuitModeBadge');
+      const equivFormulaLabel = document.getElementById('equivFormulaLabel');
+
+      if (mode === 'series') {
+        seriesBtn.className = "flex-1 md:flex-initial flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition-all duration-200 bg-[#0b2545] text-white shadow-md cursor-pointer";
+        parallelBtn.className = "flex-1 md:flex-initial flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 text-slate-700 hover:text-[#0b2545] cursor-pointer";
+        
+        explainerText.innerHTML = `<strong>Series Combination:</strong> Charge Q is identical on both capacitors; Total equivalent capacitance decreases (<strong>C_eq = C/2</strong>).`;
+        diagramTitleSub.textContent = "Series Combination Mode";
+        circuitModeBadge.textContent = "SERIES";
+        circuitModeBadge.className = "text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-200 text-indigo-900 font-mono-code";
+        equivFormulaLabel.textContent = "Formula: C / 2";
+      } else {
+        parallelBtn.className = "flex-1 md:flex-initial flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl font-bold text-sm sm:text-base transition-all duration-200 bg-[#0b2545] text-white shadow-md cursor-pointer";
+        seriesBtn.className = "flex-1 md:flex-initial flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 text-slate-700 hover:text-[#0b2545] cursor-pointer";
+        
+        explainerText.innerHTML = `<strong>Parallel Combination:</strong> Voltage V is identical across both capacitors; Total equivalent capacitance increases (<strong>C_eq = 2C</strong>).`;
+        diagramTitleSub.textContent = "Parallel Combination Mode";
+        circuitModeBadge.textContent = "PARALLEL";
+        circuitModeBadge.className = "text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-200 text-blue-900 font-mono-code";
+        equivFormulaLabel.textContent = "Formula: 2 &times; C";
+      }
+
+      updateCalculations();
+      renderCircuit();
+    }
+
+    function toggleSwitchState() {
+      switchClosed = !switchClosed;
+      const btn = document.getElementById('switchToggleBtn');
+      if (switchClosed) {
+        btn.className = "px-3 py-1 rounded-lg font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200 transition cursor-pointer flex items-center gap-1.5";
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Switch: Closed (Active)</span>`;
+      } else {
+        btn.className = "px-3 py-1 rounded-lg font-semibold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition cursor-pointer flex items-center gap-1.5";
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Switch: Open (Isolated)</span>`;
+      }
+      renderCircuit();
+    }
+
+    function toggleDipoles() {
+      showDipoles = !showDipoles;
+      const btn = document.getElementById('dipoleToggleBtn');
+      btn.textContent = `Dipoles: ${showDipoles ? 'On' : 'Off'}`;
+      btn.className = showDipoles 
+        ? "px-2.5 py-1 rounded-lg font-medium bg-blue-100 text-blue-800 border border-blue-200 transition cursor-pointer"
+        : "px-2.5 py-1 rounded-lg font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition cursor-pointer";
+      renderCircuit();
+    }
+
+    function updateInsertionDepth(val) {
+      insertionDepth = parseFloat(val) / 100.0;
+      document.getElementById('insertionLabel').textContent = `${val}% ${val == 100 ? '(Full)' : val == 0 ? '(Vacuum)' : ''}`;
+      updateCalculations();
+      renderCircuit();
+    }
+
+    let isEjected = false;
+    function animateInsertionToggle() {
+      const slider = document.getElementById('insertionSlider');
+      if (!isEjected) {
+        // Eject
+        let cur = 100;
+        const interval = setInterval(() => {
+          cur -= 10;
+          if (cur <= 0) {
+            cur = 0;
+            clearInterval(interval);
+            isEjected = true;
+            document.getElementById('animateInsertBtn').innerHTML = `<span>🔄 Reinsert Medium Slab</span>`;
+          }
+          slider.value = cur;
+          updateInsertionDepth(cur);
+        }, 25);
+      } else {
+        // Insert
+        let cur = 0;
+        const interval = setInterval(() => {
+          cur += 10;
+          if (cur >= 100) {
+            cur = 100;
+            clearInterval(interval);
+            isEjected = false;
+            document.getElementById('animateInsertBtn').innerHTML = `<span>🔄 Eject / Reinsert Slab</span>`;
+          }
+          slider.value = cur;
+          updateInsertionDepth(cur);
+        }, 25);
+      }
+    }
+
+    /* ========================================================================
+       5. DIELECTRIC MATERIAL CONTROLS (GRID & DROPDOWN)
+       ======================================================================== */
+    function buildMaterialGrid() {
+      const grid = document.getElementById('materialGrid');
+      grid.innerHTML = '';
+
+      DIELECTRIC_MATERIALS.forEach((mat, idx) => {
+        const isSelected = idx === selectedMaterialIndex;
+
+        const card = document.createElement('div');
+        card.className = `p-3.5 rounded-xl border text-left cursor-pointer transition-all duration-200 relative overflow-hidden group select-none ${
+          isSelected 
+            ? 'bg-blue-50/80 border-[#0b2545] ring-2 ring-[#0b2545] shadow-md -translate-y-0.5' 
+            : 'bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50 shadow-xs'
+        }`;
+        card.onclick = () => selectMaterialByIndex(idx);
+
+        // Format εᵣ prominently
+        const erDisplay = mat.er === 1 ? "1" : mat.er.toString();
+
+        card.innerHTML = `
+          <!-- Top Row: Index & Permittivity Badge -->
+          <div class="flex items-center justify-between gap-1 mb-2">
+            <span class="text-[10px] font-bold text-slate-400 group-hover:text-slate-600">#${idx + 1}</span>
+            <span class="px-2 py-0.5 rounded-md text-xs font-black font-mono-code ${
+              isSelected ? 'bg-[#0b2545] text-white' : 'bg-slate-100 text-slate-800'
+            }">
+              &epsilon;ᵣ = ${erDisplay}
+            </span>
+          </div>
+
+          <!-- Color Swatch & Material Name -->
+          <div class="flex items-center space-x-2.5 mb-1.5">
+            <div class="w-5 h-5 rounded-md border border-slate-300 shrink-0 shadow-xs flex items-center justify-center" 
+                 style="background-color: ${mat.swatchBg}; border-color: ${mat.borderColor};">
+              ${idx === 0 ? '<span class="text-[9px] text-slate-400">&empty;</span>' : ''}
+            </div>
+            <h5 class="font-bold text-xs sm:text-sm text-[#0b2545] truncate tracking-tight leading-tight">
+              ${mat.name}
+            </h5>
+          </div>
+
+          <!-- Permittivity Highlight Statement -->
+          <div class="text-[11px] font-medium text-slate-600 mt-1">
+            <strong class="text-blue-900 font-extrabold">&epsilon;ᵣ = ${erDisplay}</strong>
+          </div>
+
+          <!-- Multiplier indicator -->
+          <div class="mt-2 text-[10px] font-semibold text-slate-500 flex items-center justify-between">
+            <span class="truncate">${mat.tag}</span>
+            <span class="font-mono-code text-blue-700 font-bold">&times;${erDisplay}</span>
+          </div>
+
+          ${isSelected ? `
+            <div class="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#0b2545]"></div>
+          ` : ''}
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    function buildMaterialDropdown() {
+      const dropdown = document.getElementById('materialDropdown');
+      dropdown.innerHTML = '';
+      DIELECTRIC_MATERIALS.forEach((mat, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        const erDisplay = mat.er === 1 ? "1" : mat.er.toString();
+        opt.textContent = `${idx + 1}. ${mat.name} (εᵣ = ${erDisplay})`;
+        if (idx === selectedMaterialIndex) opt.selected = true;
+        dropdown.appendChild(opt);
+      });
+    }
+
+    function selectMaterialByIndex(index) {
+      selectedMaterialIndex = parseInt(index);
+      
+      // Update dropdown selection
+      document.getElementById('materialDropdown').value = selectedMaterialIndex;
+
+      // Update grid UI
+      buildMaterialGrid();
+
+      // Update calculations & circuit
+      updateCalculations();
+      renderCircuit();
+    }
+
+    /* ========================================================================
+       6. REAL-TIME CALCULATIONS & DISPLAY (Requirement 4)
+       ======================================================================== */
+    function updateCalculations() {
+      const mat = DIELECTRIC_MATERIALS[selectedMaterialIndex];
+      const er = mat.er;
+
+      // Account for partial insertion depth:
+      // Effective ε_eff = 1 + (er - 1) * insertionDepth
+      const effectiveEr = 1 + (er - 1.0) * insertionDepth;
+
+      // Single Capacitor Capacitance: C = (A * ε₀ * ε_eff) / d
+      const singleCap = BASE_CAPACITANCE * effectiveEr;
+
+      // Total Equivalent Capacitance C_eq:
+      // Series: C_eq = C / 2
+      // Parallel: C_eq = 2 * C
+      let totalCap;
+      if (currentMode === 'series') {
+        totalCap = singleCap / 2.0;
+      } else {
+        totalCap = singleCap * 2.0;
+      }
+
+      // Unit conversions
+      const singleCapPF = singleCap * 1e12;
+      const totalCapPF = totalCap * 1e12;
+      const singleCapNF = singleCap * 1e9;
+      const totalCapNF = totalCap * 1e9;
+
+      // Read Voltage
+      const vInput = document.getElementById('voltageInput');
+      batteryVoltage = parseFloat(vInput.value) || 12.0;
+
+      // Stored Charge Q = C_eq * V
+      const totalCharge = totalCap * batteryVoltage;
+      const totalChargeNC = totalCharge * 1e9;
+
+      // Stored Energy U = 0.5 * C_eq * V²
+      const storedEnergy = 0.5 * totalCap * (batteryVoltage * batteryVoltage);
+      const storedEnergyNJ = storedEnergy * 1e9;
+
+      // 1. UPDATE DYNAMIC TEXT HIGHLIGHT (Requirement 4)
+      const erDisplay = er === 1 ? "1" : er.toString();
+      const bannerTextEl = document.getElementById('highlightBannerText');
+      bannerTextEl.innerHTML = `Inserting <span class="text-amber-300 underline decoration-amber-400 decoration-2 underline-offset-4">${mat.name}</span> increases the base capacitance by <span class="text-amber-300 font-mono-code font-black">${erDisplay}</span> times!`;
+
+      document.getElementById('bannerMaterialTag').textContent = `${mat.name} (εᵣ = ${erDisplay})`;
+
+      // 2. UPDATE SINGLE CAPACITOR METRICS
+      document.getElementById('singleCapValuePF').textContent = singleCapPF.toFixed(2);
+      document.getElementById('singleCapValueScientific').innerHTML = 
+        `${singleCap.toExponential(4)} F (${singleCapNF.toFixed(4)} nF)`;
+      document.getElementById('singleMultiplierTag').textContent = `${effectiveEr.toFixed(2)}× C₀`;
+
+      // 3. UPDATE TOTAL EQUIVALENT METRICS
+      document.getElementById('totalCapValuePF').textContent = totalCapPF.toFixed(2);
+      document.getElementById('totalCapValueScientific').innerHTML = 
+        `${totalCap.toExponential(4)} F (${totalCapNF.toFixed(4)} nF)`;
+
+      const ratioTag = document.getElementById('ratioTag');
+      if (currentMode === 'series') {
+        ratioTag.textContent = "50% of single C (C/2)";
+      } else {
+        ratioTag.textContent = "200% of single C (2C)";
+      }
+
+      // 4. STEP-BY-STEP DERIVATION BREAKDOWN
+      const step1Formula = document.getElementById('step1Formula');
+      const step1Result = document.getElementById('step1Result');
+      const step2Formula = document.getElementById('step2Formula');
+      const step2Result = document.getElementById('step2Result');
+
+      step1Formula.innerHTML = `C = (0.02 m² &times; 8.854&times;10⁻¹² F/m &times; <span class="text-blue-600 font-bold">${effectiveEr.toFixed(3)}</span>) / 0.001 m`;
+      step1Result.innerHTML = `C = ${singleCap.toExponential(4)} F = <span class="text-blue-700 font-black">${singleCapPF.toFixed(2)} pF</span>`;
+
+      if (currentMode === 'series') {
+        step2Formula.innerHTML = `C_eq = C / 2 = ${singleCapPF.toFixed(2)} pF / 2`;
+        step2Result.innerHTML = `C_eq = <span class="text-indigo-800 font-black">${totalCapPF.toFixed(2)} pF</span> (${totalCapNF.toFixed(4)} nF)`;
+      } else {
+        step2Formula.innerHTML = `C_eq = 2 &times; C = 2 &times; ${singleCapPF.toFixed(2)} pF`;
+        step2Result.innerHTML = `C_eq = <span class="text-indigo-800 font-black">${totalCapPF.toFixed(2)} pF</span> (${totalCapNF.toFixed(4)} nF)`;
+      }
+
+      // 5. UPDATE CHARGE & ENERGY
+      document.getElementById('storedChargeVal').textContent = `${totalChargeNC.toFixed(3)} nC`;
+      document.getElementById('storedEnergyVal').textContent = `${storedEnergyNJ.toFixed(3)} nJ`;
+
+      // 6. UPDATE SPECTRUM INDICATOR BAR (1.0 to 78.5)
+      const spectrumWidth = Math.min(100, Math.max(2, (er / 78.5) * 100));
+      document.getElementById('spectrumIndicator').style.width = `${spectrumWidth}%`;
+
+      // Plate notice
+      const plateNotice = document.getElementById('plateStatusNotice');
+      if (insertionDepth === 0) {
+        plateNotice.textContent = "Empty (Vacuum)";
+      } else if (insertionDepth === 1.0) {
+        plateNotice.textContent = `Filled with ${mat.name}`;
+      } else {
+        plateNotice.textContent = `${Math.round(insertionDepth * 100)}% filled with ${mat.name}`;
+      }
+    }
+
+    /* ========================================================================
+       7. DYNAMIC 2D CIRCUIT DIAGRAM (SVG RENDERING)
+       ======================================================================== */
+    function renderCircuit() {
+      const group = document.getElementById('circuitGroup');
+      group.innerHTML = '';
+
+      const mat = DIELECTRIC_MATERIALS[selectedMaterialIndex];
+      const singleCapPF = ((BASE_CAPACITANCE * (1 + (mat.er - 1) * insertionDepth)) * 1e12).toFixed(1);
+
+      if (currentMode === 'series') {
+        renderSeriesCircuit(group, mat, singleCapPF);
+      } else {
+        renderParallelCircuit(group, mat, singleCapPF);
+      }
+    }
+
+    /**
+     * Renders Series Circuit:
+     * Battery on left, single loop wire running through C1 and C2 in series.
+     */
+    function renderSeriesCircuit(svg, mat, capPF) {
+      // Dimensions & Coordinates
+      const bX = 90, bY = 190;           // Battery center
+      const topY = 70, botY = 310;       // Rails
+      const c1X = 330;                   // Center of C1
+      const c2X = 550;                   // Center of C2
+      const plateW = 8;
+      const plateH = 130;
+      const gap = 50;                    // Large, clearly visible gap!
+
+      // 1. Battery Drawing
+      svg.appendChild(createBattery(bX, bY, batteryVoltage));
+
+      // 2. Connecting Wires
+      // Wire from Battery Top (bX, 130) to top rail (bX, topY)
+      // Top Rail from (bX, topY) through switch at x=200 to C1 left plate (c1X - gap/2 - plateW, topY) -> down to plate center (c1X - gap/2, 190)
+      const path1 = `M ${bX} 140 L ${bX} ${topY} L 180 ${topY}`;
+      svg.appendChild(createWirePath(path1));
+
+      // Switch at (180, topY) to (230, topY)
+      svg.appendChild(createSwitch(180, topY, 230, topY, switchClosed));
+
+      // From switch to C1 left plate
+      const path2 = `M 230 ${topY} L ${c1X - gap/2 - plateW} ${topY} L ${c1X - gap/2 - plateW} ${bY}`;
+      svg.appendChild(createWirePath(path2));
+
+      // C1 right plate to C2 left plate
+      const path3 = `M ${c1X + gap/2 + plateW} ${bY} L ${c2X - gap/2 - plateW} ${bY}`;
+      svg.appendChild(createWirePath(path3));
+
+      // C2 right plate to right rail (680, bY) -> down to botY -> back to battery bottom (bX, 240)
+      const rightX = 680;
+      const path4 = `M ${c2X + gap/2 + plateW} ${bY} L ${rightX} ${bY} L ${rightX} ${botY} L ${bX} ${botY} L ${bX} 240`;
+      svg.appendChild(createWirePath(path4));
+
+      // Current flow animations (if switch is closed)
+      if (switchClosed) {
+        svg.appendChild(createFlowPath(`${path1} L 230 ${topY} ${path2.replace('M 230', 'L')} ${path3} ${path4}`));
+      }
+
+      // 3. Capacitor C1
+      renderCapacitorUnit(svg, c1X, bY, plateW, plateH, gap, "C₁", `${capPF} pF`, mat, "+Q", "-Q");
+
+      // 4. Capacitor C2
+      renderCapacitorUnit(svg, c2X, bY, plateW, plateH, gap, "C₂", `${capPF} pF`, mat, "+Q", "-Q");
+
+      // Circuit Title & Info inside SVG
+      svg.appendChild(createText(c1X + (c2X - c1X) / 2, 35, "⚡ SERIES CIRCUIT: Charge Q is identical on C₁ & C₂ (C_eq = C/2)", "#93c5fd", "13px", "bold", "middle"));
+    }
+
+    /**
+     * Renders Parallel Circuit:
+     * Battery on left, main rail splits into two branches at junction nodes, C1 on top branch, C2 on bottom branch.
+     */
+    function renderParallelCircuit(svg, mat, capPF) {
+      const bX = 85, bY = 190;
+      const splitX = 220;
+      const joinX = 610;
+      const topY = 110;
+      const botY = 270;
+      const cX = 415;                    // Capacitors aligned vertically in parallel
+      const plateW = 8;
+      const plateH = 100;
+      const gap = 50;
+
+      // 1. Battery
+      svg.appendChild(createBattery(bX, bY, batteryVoltage));
+
+      // 2. Battery positive to junction
+      const pBatteryTop = `M ${bX} 140 L ${bX} 50 L 140 50`;
+      svg.appendChild(createWirePath(pBatteryTop));
+      svg.appendChild(createSwitch(140, 50, 190, 50, switchClosed));
+      const pToJunction = `M 190 50 L ${splitX} 50 L ${splitX} ${topY}`;
+      svg.appendChild(createWirePath(pToJunction));
+
+      // Top Branch to C1
+      const pBranch1 = `M ${splitX} ${topY} L ${cX - gap/2 - plateW} ${topY}`;
+      svg.appendChild(createWirePath(pBranch1));
+
+      // Bottom Branch down to botY and into C2
+      const pBranch2 = `M ${splitX} ${topY} L ${splitX} ${botY} L ${cX - gap/2 - plateW} ${botY}`;
+      svg.appendChild(createWirePath(pBranch2));
+
+      // C1 right plate out to joinX
+      const pOut1 = `M ${cX + gap/2 + plateW} ${topY} L ${joinX} ${topY} L ${joinX} 340`;
+      svg.appendChild(createWirePath(pOut1));
+
+      // C2 right plate out to joinX
+      const pOut2 = `M ${cX + gap/2 + plateW} ${botY} L ${joinX} ${botY}`;
+      svg.appendChild(createWirePath(pOut2));
+
+      // Bottom Return rail from joinX back to battery negative
+      const pReturn = `M ${joinX} 340 L ${bX} 340 L ${bX} 240`;
+      svg.appendChild(createWirePath(pReturn));
+
+      // Junction Nodes (Dots)
+      svg.appendChild(createJunctionDot(splitX, topY));
+      svg.appendChild(createJunctionDot(splitX, botY));
+      svg.appendChild(createJunctionDot(joinX, topY));
+      svg.appendChild(createJunctionDot(joinX, botY));
+
+      // Current Animation
+      if (switchClosed) {
+        svg.appendChild(createFlowPath(`${pBatteryTop} L 190 50 ${pToJunction} ${pBranch1} M ${splitX} ${topY} ${pBranch2} M ${cX + gap/2 + plateW} ${topY} ${pOut1} ${pReturn} M ${cX + gap/2 + plateW} ${botY} ${pOut2}`));
+      }
+
+      // 3. Capacitor C1 (Top Branch)
+      renderCapacitorUnit(svg, cX, topY, plateW, plateH, gap, "C₁", `${capPF} pF`, mat, "+Q₁", "-Q₁");
+
+      // 4. Capacitor C2 (Bottom Branch)
+      renderCapacitorUnit(svg, cX, botY, plateW, plateH, gap, "C₂", `${capPF} pF`, mat, "+Q₂", "-Q₂");
+
+      // Header inside SVG
+      svg.appendChild(createText(cX, 25, "⚡ PARALLEL CIRCUIT: Voltage V is identical across C₁ & C₂ (C_eq = 2C)", "#60a5fa", "13px", "bold", "middle"));
+    }
+
+    /**
+     * Renders a single parallel plate capacitor with:
+     * - Metallic plates (positive and negative)
+     * - Dimension markings (Area A, Distance d)
+     * - Charges (+ and - signs)
+     * - The large visible gap filled by the selected dielectric medium
+     * - Molecular dipoles (if enabled)
+     * - Electric field lines
+     */
+    function renderCapacitorUnit(svg, cx, cy, plateW, plateH, gap, labelName, capLabel, mat, posLabel, negLabel) {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+
+      const leftPlateX = cx - gap/2 - plateW;
+      const rightPlateX = cx + gap/2;
+      const topPlateY = cy - plateH/2;
+      const botPlateY = cy + plateH/2;
+
+      // 1. GAP BACKGROUND / VACUUM GRID
+      const gapBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      gapBg.setAttribute("x", cx - gap/2);
+      gapBg.setAttribute("y", topPlateY);
+      gapBg.setAttribute("width", gap);
+      gapBg.setAttribute("height", plateH);
+      gapBg.setAttribute("fill", "url(#vacuumGrid)");
+      gapBg.setAttribute("stroke", "rgba(255,255,255,0.1)");
+      gapBg.setAttribute("stroke-dasharray", "2 2");
+      g.appendChild(gapBg);
+
+      // 2. DIELECTRIC MEDIUM SLAB (Animated insertion from top)
+      if (mat.id !== 'vacuum' && insertionDepth > 0) {
+        const slabH = plateH * insertionDepth;
+        const slabY = topPlateY; // slides in from top
+
+        const slab = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        slab.setAttribute("x", cx - gap/2);
+        slab.setAttribute("y", slabY);
+        slab.setAttribute("width", gap);
+        slab.setAttribute("height", slabH);
+        slab.setAttribute("class", "dielectric-slab");
+
+        // Styling according to material
+        if (mat.id === 'paraffined_paper') {
+          slab.setAttribute("fill", "url(#paperTexture)");
+        } else if (mat.id === 'glass') {
+          slab.setAttribute("fill", "url(#glassTexture)");
+        } else {
+          slab.setAttribute("fill", mat.color);
+        }
+        slab.setAttribute("stroke", mat.borderColor);
+        slab.setAttribute("stroke-width", "1.5");
+        slab.setAttribute("rx", "2");
+        g.appendChild(slab);
+
+        // Dielectric Medium Label inside slab
+        if (slabH > 35) {
+          const matLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          matLabel.setAttribute("x", cx);
+          matLabel.setAttribute("y", slabY + slabH/2 - 4);
+          matLabel.setAttribute("text-anchor", "middle");
+          matLabel.setAttribute("fill", "#0f172a");
+          matLabel.setAttribute("font-size", "10px");
+          matLabel.setAttribute("font-weight", "800");
+          matLabel.setAttribute("style", "text-shadow: 0 1px 2px rgba(255,255,255,0.8);");
+          matLabel.textContent = mat.name;
+          g.appendChild(matLabel);
+
+          const erLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          erLabel.setAttribute("x", cx);
+          erLabel.setAttribute("y", slabY + slabH/2 + 10);
+          erLabel.setAttribute("text-anchor", "middle");
+          erLabel.setAttribute("fill", "#1e3a8a");
+          erLabel.setAttribute("font-size", "9px");
+          erLabel.setAttribute("font-family", "monospace");
+          erLabel.setAttribute("font-weight", "bold");
+          erLabel.textContent = `εᵣ = ${mat.er}`;
+          g.appendChild(erLabel);
+        }
+
+        // 3. MOLECULAR DIPOLES INSIDE DIELECTRIC (Education Principle)
+        if (showDipoles && slabH > 40) {
+          const numRows = Math.min(4, Math.floor(slabH / 26));
+          for (let r = 0; r < numRows; r++) {
+            const dy = slabY + 16 + r * 24;
+            if (dy < slabY + slabH - 10) {
+              g.appendChild(createDipole(cx - 12, dy));
+              g.appendChild(createDipole(cx + 12, dy));
+            }
+          }
+        }
+      }
+
+      // 4. ELECTRIC FIELD LINES (Arrows from Left + plate to Right - plate)
+      if (switchClosed) {
+        const numLines = 3;
+        for (let i = 1; i <= numLines; i++) {
+          const ly = topPlateY + (plateH / (numLines + 1)) * i;
+          const eLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          eLine.setAttribute("x1", cx - gap/2 + 2);
+          eLine.setAttribute("y1", ly);
+          eLine.setAttribute("x2", cx + gap/2 - 2);
+          eLine.setAttribute("y2", ly);
+          eLine.setAttribute("stroke", "rgba(250, 204, 21, 0.4)");
+          eLine.setAttribute("stroke-width", "1");
+          eLine.setAttribute("stroke-dasharray", "3 2");
+          g.appendChild(eLine);
+        }
+      }
+
+      // 5. METALLIC PLATES
+      // Left Plate (Positive +)
+      const pLeft = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      pLeft.setAttribute("x", leftPlateX);
+      pLeft.setAttribute("y", topPlateY);
+      pLeft.setAttribute("width", plateW);
+      pLeft.setAttribute("height", plateH);
+      pLeft.setAttribute("fill", "url(#metalPlateGrad)");
+      pLeft.setAttribute("stroke", "#ef4444");
+      pLeft.setAttribute("stroke-width", "1.5");
+      pLeft.setAttribute("rx", "2");
+      g.appendChild(pLeft);
+
+      // Right Plate (Negative -)
+      const pRight = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      pRight.setAttribute("x", rightPlateX);
+      pRight.setAttribute("y", topPlateY);
+      pRight.setAttribute("width", plateW);
+      pRight.setAttribute("height", plateH);
+      pRight.setAttribute("fill", "url(#metalPlateGrad)");
+      pRight.setAttribute("stroke", "#3b82f6");
+      pRight.setAttribute("stroke-width", "1.5");
+      pRight.setAttribute("rx", "2");
+      g.appendChild(pRight);
+
+      // 6. CHARGE MARKS ON PLATES (+ on left, - on right)
+      if (switchClosed) {
+        const chargeCount = 5;
+        for (let i = 1; i <= chargeCount; i++) {
+          const cyPos = topPlateY + (plateH / (chargeCount + 1)) * i;
+          
+          // Positive Red (+)
+          const plus = createText(leftPlateX - 8, cyPos + 4, "+", "#ef4444", "12px", "bold", "middle");
+          g.appendChild(plus);
+
+          // Negative Blue (-)
+          const minus = createText(rightPlateX + plateW + 8, cyPos + 4, "−", "#60a5fa", "14px", "bold", "middle");
+          g.appendChild(minus);
+        }
+      }
+
+      // 7. LABELS & DIMENSIONS
+      // Capacitor Name & Value (above)
+      const nameTxt = createText(cx, topPlateY - 20, `${labelName} = ${capLabel}`, "#ffffff", "12px", "bold", "middle");
+      g.appendChild(nameTxt);
+
+      // Plate Area & Gap Indicator (below)
+      const dimLine = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      dimLine.innerHTML = `
+        <!-- Distance d arrow -->
+        <line x1="${cx - gap/2}" y1="${botPlateY + 12}" x2="${cx + gap/2}" y2="${botPlateY + 12}" stroke="#94a3b8" stroke-width="1" marker-start="url(#dot)" marker-end="url(#dot)"/>
+        <text x="${cx}" y="${botPlateY + 24}" fill="#cbd5e1" font-size="10px" font-family="monospace" text-anchor="middle">d = 1.0 mm</text>
+      `;
+      g.appendChild(dimLine);
+
+      svg.appendChild(g);
+    }
+
+    /**
+     * Helper to render molecular dipole (negative left, positive right, opposing external field)
+     */
+    function createDipole(x, y) {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.innerHTML = `
+        <rect x="${x - 9}" y="${y - 6}" width="18" height="12" rx="6" fill="#1e293b" stroke="#cbd5e1" stroke-width="0.8"/>
+        <text x="${x - 4.5}" y="${y + 3.5}" fill="#60a5fa" font-size="8px" font-weight="bold" text-anchor="middle">−</text>
+        <text x="${x + 4.5}" y="${y + 3.5}" fill="#f87171" font-size="8px" font-weight="bold" text-anchor="middle">+</text>
+      `;
+      return g;
+    }
+
+    /**
+     * Creates DC Battery SVG representation with + and - terminals
+     */
+    function createBattery(x, y, volts) {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+
+      g.innerHTML = `
+        <!-- Battery Box / Shell -->
+        <rect x="${x - 18}" y="${y - 45}" width="36" height="90" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+        
+        <!-- Long Thin Bar (+ terminal) -->
+        <line x1="${x - 22}" y1="${y - 20}" x2="${x + 22}" y2="${y - 20}" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+        <!-- Short Thick Bar (- terminal) -->
+        <line x1="${x - 12}" y1="${y + 15}" x2="${x + 12}" y2="${y + 15}" stroke="#3b82f6" stroke-width="5" stroke-linecap="round"/>
+
+        <!-- Terminal Labels -->
+        <text x="${x + 28}" y="${y - 15}" fill="#ef4444" font-size="14px" font-weight="bold">+</text>
+        <text x="${x + 22}" y="${y + 20}" fill="#60a5fa" font-size="16px" font-weight="bold">−</text>
+
+        <!-- DC Battery Label -->
+        <text x="${x}" y="${y + 2}" fill="#ffffff" font-size="10px" font-weight="bold" font-family="monospace" text-anchor="middle">${volts}V DC</text>
+        <text x="${x}" y="${y - 52}" fill="#94a3b8" font-size="11px" font-weight="bold" text-anchor="middle">Battery</text>
+      `;
+      return g;
+    }
+
+    /**
+     * Creates Switch SVG representation
+     */
+    function createSwitch(x1, y1, x2, y2, isClosed) {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+
+      const armAngle = isClosed ? 0 : -35;
+      const armLength = x2 - x1 - 10;
+      const rad = (armAngle * Math.PI) / 180;
+      const armEndX = isClosed ? x2 - 5 : x1 + armLength * Math.cos(rad);
+      const armEndY = isClosed ? y1 : y1 + armLength * Math.sin(rad);
+
+      g.innerHTML = `
+        <!-- Switch Contacts -->
+        <circle cx="${x1 + 4}" cy="${y1}" r="3.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1"/>
+        <circle cx="${x2 - 4}" cy="${y2}" r="3.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1"/>
+        <!-- Switch Arm -->
+        <line x1="${x1 + 4}" y1="${y1}" x2="${armEndX}" y2="${armEndY}" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+        <text x="${(x1 + x2)/2}" y="${y1 - 12}" fill="${isClosed ? '#34d399' : '#fbbf24'}" font-size="9px" font-weight="bold" text-anchor="middle">
+          Switch: ${isClosed ? 'CLOSED' : 'OPEN'}
+        </text>
+      `;
+      return g;
+    }
+
+    /**
+     * Creates Solid Copper/Gold Wire
+     */
+    function createWirePath(d) {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", "#e2e8f0");
+      path.setAttribute("stroke-width", "3.5");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      return path;
+    }
+
+    /**
+     * Creates Animated Current Flow over wire
+     */
+    function createFlowPath(d) {
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", "#facc15");
+      path.setAttribute("stroke-width", "2");
+      path.setAttribute("class", "current-flow");
+      return path;
+    }
+
+    /**
+     * Junction Node Dot
+     */
+    function createJunctionDot(x, y) {
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", x);
+      circle.setAttribute("cy", y);
+      circle.setAttribute("r", "4.5");
+      circle.setAttribute("fill", "#60a5fa");
+      circle.setAttribute("stroke", "#ffffff");
+      circle.setAttribute("stroke-width", "1.5");
+      return circle;
+    }
+
+    /**
+     * SVG Text Helper
+     */
+    function createText(x, y, content, color, size, weight, anchor = "start") {
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", x);
+      t.setAttribute("y", y);
+      t.setAttribute("fill", color);
+      t.setAttribute("font-size", size);
+      t.setAttribute("font-weight", weight);
+      t.setAttribute("text-anchor", anchor);
+      t.textContent = content;
+      return t;
+    }
+
+    /* ========================================================================
+       8. UTILITY ACTIONS (RESET & COPY)
+       ======================================================================== */
+    function resetToDefaults() {
+      selectedMaterialIndex = 0; // Vacuum
+      currentMode = 'series';
+      insertionDepth = 1.0;
+      switchClosed = true;
+      document.getElementById('insertionSlider').value = 100;
+      document.getElementById('voltageInput').value = 12;
+
+      setCircuitMode('series');
+      buildMaterialGrid();
+      buildMaterialDropdown();
+      updateCalculations();
+      renderCircuit();
+    }
+
+    function copyResultsToClipboard() {
+      const mat = DIELECTRIC_MATERIALS[selectedMaterialIndex];
+      const singlePF = document.getElementById('singleCapValuePF').textContent;
+      const totalPF = document.getElementById('totalCapValuePF').textContent;
+      const qVal = document.getElementById('storedChargeVal').textContent;
+      const uVal = document.getElementById('storedEnergyVal').textContent;
+
+      const summary = `
+=== Parallel Plate Capacitor Lab Results ===
+Combination: ${currentMode.toUpperCase()}
+Dielectric Material: ${mat.name} (εᵣ = ${mat.er})
+Single Capacitor (C): ${singlePF} pF
+Equivalent Capacitance (C_eq): ${totalPF} pF
+DC Voltage: ${batteryVoltage} V
+Total Stored Charge (Q): ${qVal}
+Total Stored Energy (U): ${uVal}
+Parameters: A = 0.02 m², d = 0.001 m, ε₀ = 8.854e-12 F/m
+Formula: C = (A * ε₀ * εᵣ) / d
+Highlight: Inserting ${mat.name} increases the base capacitance by ${mat.er} times!
+      `.trim();
+
+      navigator.clipboard.writeText(summary).then(() => {
+        const btn = document.getElementById('copyBtn');
+        const oldText = btn.innerHTML;
+        btn.innerHTML = `✅ Copied!`;
+        setTimeout(() => { btn.innerHTML = oldText; }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
